@@ -1,28 +1,28 @@
 {
-  "synced_at": "2026-11-20T10:20:57.266Z",
+  "synced_at": "2026-11-23T11:25:29.812Z",
   "products": {
     "debasisr66/PennyExpenseManager": {
       "description": "Penny is a simple, mobile-friendly personal expense manager. Amounts, budgets, imports and exports use Indian rupees (INR / ₹).",
-      "stars": 1,
+      "stars": 2,
       "language": "JavaScript",
       "topics": [],
-      "pushed_at": "2026-11-20",
+      "pushed_at": "2026-11-23",
       "html_url": "https://github.com/debasisr66/PennyExpenseManager",
       "latest_release": {
-        "tag": "v3.3.5",
-        "name": "Penny 3.3.5",
-        "body": "**New: mobile-first pass. On phones, buttons and tap targets are at least 44 px, and small text is bigger.**\n\n## Changes\n- **Bigger tap targets (screens up to 700 px wide).** Buttons, Edit, Delete, tag chips and expandable headings are 44 px tall. Checkboxes and radio buttons are 24 px. There is 4 px between neighbouring targets, so Edit and Delete no longer touch.\n- **Readable text.** The 9 and 10 px text is now 11 px.\n- **Layout.** Stat tiles wrap: 2 + 1 at about 375-412 px, one per row at 360 px and below. The currency converter controls wrap in a grid. At 320 px an expense card is taller (about 290 px, was 256) because tags wrap one per line.\n- **No change** to the wide (desktop) layout, data, schema 4, CSV and JSON formats, the security policy or the deploy list. Only `styles.css` and tests changed.\n\n## Verification\n- **Tests:** 800 automated tests pass in CI with 0 failures. One older test (TC-TH-M01) was changed to find the phone block by its marker.\n- **Review:** built by a Sonnet 5.5 session, reviewed independently by Opus 5.5: no Blocker. Two High findings (amounts breaking mid-number, a missing arrow) were fixed and re-measured.\n- **Browser audit (Chromium, both themes):** at 320, 360, 375, 390 and 412 px, the page and all 10 dialogs have 0 controls under 44 px and no sideways scroll. Also clean at 150% and 200% text (script-scaled).\n- **Live site:** the Pages deploy succeeded after the merge.\n- **Not covered:** no real phone, iOS Simulator or VoiceOver check. Text scaling was script-based, not the OS setting. **Landscape phones (812 x 375) keep the old small controls**; a follow-up is needed.\n\n## Please check on your phone\nTell us if anything looks cramped or wrong: the stat tiles, the converter, tall expense cards at 320 px, and the 3.3.4 zoom fix (Add expense, Cancel, Discard).\n\n## Assets\n- `PennyExpenseManager-v3.3.5.zip`: the full source at this tag. Its SHA-256 checksum is in the `.sha256` file.\n\nLive app: https://debasisr66.github.io/PennyExpenseManager/\n",
-        "published_at": "2026-11-20T10:20:40Z",
-        "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/tag/v3.3.5",
+        "tag": "v3.3.6",
+        "name": "Penny v3.3.6",
+        "body": "**Fix: Hindi voice no longer throws away amounts the phone heard correctly.**\n\n## Changes\n- **\"कम\" inside other words no longer blanks the amount.** कमल, कमरे, कमीज़, कमीशन and कमाई used to trigger the \"uncertain amount\" check. \"कम से कम\", \"लगभग\", \"नहीं\", \"करीब\", \"वापस\" and their inflected forms (करीबन, वापसी, ज्यादातर) still leave the amount empty for you to fill.\n- **Spoken rupee forms** रुपी, रूपी, रुपीज, रुपीस (and Latin `rupee`, `rupiya`) are read as rupees.\n- **Common words are known:** एडवांस (advance), बिल (bill), पेमेंट (payment), बकाया (dues), किस्त (instalment). They set no category and appear in the English draft, e.g. \"Spent 1000 rupees on maid advance\".\n- **Easier correction on a phone:** after a Hindi or Spanish draft the review scrolls into view and focus moves to **Correct heard words** (now a real button; no keyboard opens). The status line uses plain sentences instead of internal codes. The keyboard-microphone block is one button while speech works.\n- **Measurement only:** Penny now asks the phone for 3 guesses but still uses only the first; two number-only diagnostics codes record how many guesses came and how long listening lasted (debug logging, 30 minutes).\n- **No change** to schema 4, CSV and JSON, the security policy or the deploy list.\n\n## Verification\n- 844 automated tests pass in CI (800 existing, unedited, plus 44 new, including real phone transcripts in `tests/hindi-real.json`).\n- Built by a Sonnet 5.5 session; independent Opus 5.5 reviews found one Blocker (inflected uncertain words) and one High (iOS focus), both fixed and re-checked.\n- Browser checks at 320, 375 and 390 px in both themes with simulated speech.\n- **Not covered:** no real iPhone run and no recogniser test. The 10-phrase live check is the owner's, reported separately.\n\nLive app: https://debasisr66.github.io/PennyExpenseManager/\n",
+        "published_at": "2026-11-23T11:25:12Z",
+        "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/tag/v3.3.6",
         "assets": [
           {
-            "name": "PennyExpenseManager-v3.3.5.zip",
-            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.5/PennyExpenseManager-v3.3.5.zip",
-            "size": 243900
+            "name": "PennyExpenseManager-v3.3.6.zip",
+            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.6/PennyExpenseManager-v3.3.6.zip",
+            "size": 258697
           },
           {
-            "name": "PennyExpenseManager-v3.3.5.zip.sha256",
-            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.5/PennyExpenseManager-v3.3.5.zip.sha256",
+            "name": "PennyExpenseManager-v3.3.6.zip.sha256",
+            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.6/PennyExpenseManager-v3.3.6.zip.sha256",
             "size": 97
           }
         ]
