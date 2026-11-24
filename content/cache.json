@@ -1,12 +1,12 @@
 {
-  "synced_at": "2026-11-23T11:25:29.812Z",
+  "synced_at": "2026-11-24T06:28:11.739Z",
   "products": {
     "debasisr66/PennyExpenseManager": {
       "description": "Penny is a simple, mobile-friendly personal expense manager. Amounts, budgets, imports and exports use Indian rupees (INR / ₹).",
       "stars": 2,
       "language": "JavaScript",
       "topics": [],
-      "pushed_at": "2026-11-23",
+      "pushed_at": "2026-11-24",
       "html_url": "https://github.com/debasisr66/PennyExpenseManager",
       "latest_release": {
         "tag": "v3.3.6",
