@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-11-24T06:28:11.739Z",
+  "synced_at": "2026-11-24T07:58:43.361Z",
   "products": {
     "debasisr66/PennyExpenseManager": {
       "description": "Penny is a simple, mobile-friendly personal expense manager. Amounts, budgets, imports and exports use Indian rupees (INR / ₹).",
@@ -9,20 +9,20 @@
       "pushed_at": "2026-11-24",
       "html_url": "https://github.com/debasisr66/PennyExpenseManager",
       "latest_release": {
-        "tag": "v3.3.6",
-        "name": "Penny v3.3.6",
-        "body": "**Fix: Hindi voice no longer throws away amounts the phone heard correctly.**\n\n## Changes\n- **\"कम\" inside other words no longer blanks the amount.** कमल, कमरे, कमीज़, कमीशन and कमाई used to trigger the \"uncertain amount\" check. \"कम से कम\", \"लगभग\", \"नहीं\", \"करीब\", \"वापस\" and their inflected forms (करीबन, वापसी, ज्यादातर) still leave the amount empty for you to fill.\n- **Spoken rupee forms** रुपी, रूपी, रुपीज, रुपीस (and Latin `rupee`, `rupiya`) are read as rupees.\n- **Common words are known:** एडवांस (advance), बिल (bill), पेमेंट (payment), बकाया (dues), किस्त (instalment). They set no category and appear in the English draft, e.g. \"Spent 1000 rupees on maid advance\".\n- **Easier correction on a phone:** after a Hindi or Spanish draft the review scrolls into view and focus moves to **Correct heard words** (now a real button; no keyboard opens). The status line uses plain sentences instead of internal codes. The keyboard-microphone block is one button while speech works.\n- **Measurement only:** Penny now asks the phone for 3 guesses but still uses only the first; two number-only diagnostics codes record how many guesses came and how long listening lasted (debug logging, 30 minutes).\n- **No change** to schema 4, CSV and JSON, the security policy or the deploy list.\n\n## Verification\n- 844 automated tests pass in CI (800 existing, unedited, plus 44 new, including real phone transcripts in `tests/hindi-real.json`).\n- Built by a Sonnet 5.5 session; independent Opus 5.5 reviews found one Blocker (inflected uncertain words) and one High (iOS focus), both fixed and re-checked.\n- Browser checks at 320, 375 and 390 px in both themes with simulated speech.\n- **Not covered:** no real iPhone run and no recogniser test. The 10-phrase live check is the owner's, reported separately.\n\nLive app: https://debasisr66.github.io/PennyExpenseManager/\n",
-        "published_at": "2026-11-23T11:25:12Z",
-        "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/tag/v3.3.6",
+        "tag": "v3.3.7",
+        "name": "Penny v3.3.7",
+        "body": "Hindi and Spanish voice is now labelled assisted, and a voice fill never saves a guess.\n\n- **Save guard.** A voice fill no longer defaults the category to \"Other\", keeps filler descriptions such as \"expense\" or \"something\", or keeps a guessed date. Missing fields stay empty and Save refuses with a plain message. An amount of 0, negative or blank was already refused on every path; guard tests now prove it.\n- **Assisted label, caution and Tips.** The language list reads \"(assisted)\", with one caution line and a collapsed \"Tips for speaking\" block, for Hindi and Spanish only.\n- **Failure ladder.** A quiet end (nothing captured) counts as a failure and opens the keyboard microphone. A second failure in a row adds \"Voice is not working well right now\" and opens the Tips.\n- **Diagnostics.** `VOICE_CAPTURE_FAILED` records one reason from a fixed list of 13 values. No transcript or audio.\n- 861 tests pass (844 existing unedited, 17 new). Schema 4, CSV and JSON formats, F02, `detect`, `detectMarked`, the CSP and the deploy lists are unchanged. See [the spec](https://github.com/debasisr66/PennyExpenseManager/blob/main/docs/specs/VOICE-GUARD-3.3.7-SPEC.md).\n\n**Not covered.** The phone's own speech service still mishears or fails (three of three failures in the live check were `aborted`). The \"second failure in a row\" message did not show on the owner's iPhone during the live check; it works in a simulated browser test and is still to be confirmed on a real phone. The phone's 2nd and 3rd guesses are not used.\n\n**Verification.** Owner live check on iPhone Chrome with debug logging: the safety phrase left the amount empty and nothing saved; a clean capture and a keyboard-microphone dictation both worked and saved correctly.\n\nSHA-256 of the zip is in the `.sha256` file.\n",
+        "published_at": "2026-11-24T07:58:27Z",
+        "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/tag/v3.3.7",
         "assets": [
           {
-            "name": "PennyExpenseManager-v3.3.6.zip",
-            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.6/PennyExpenseManager-v3.3.6.zip",
-            "size": 258697
+            "name": "PennyExpenseManager-v3.3.7.zip",
+            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.7/PennyExpenseManager-v3.3.7.zip",
+            "size": 278691
           },
           {
-            "name": "PennyExpenseManager-v3.3.6.zip.sha256",
-            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.6/PennyExpenseManager-v3.3.6.zip.sha256",
+            "name": "PennyExpenseManager-v3.3.7.zip.sha256",
+            "download_url": "https://github.com/debasisr66/PennyExpenseManager/releases/download/v3.3.7/PennyExpenseManager-v3.3.7.zip.sha256",
             "size": 97
           }
         ]
