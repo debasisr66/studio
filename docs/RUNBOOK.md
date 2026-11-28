@@ -30,7 +30,7 @@ GH_TOKEN=$(gh auth token) node scripts/health-check.js   # live site and cache a
 | CI red at **Browser smoke test** (`FAIL TC-SH-…`) | [smoke](#browser-smoke-test-fails) |
 | A bad commit is on `main` | [bad commit](#bad-commit-on-main) |
 | Token expiring, expired or leaked | [tokens](#token-expired-or-leaked) |
-| `…returned 404` for the live site | [site down](#live-site-files-404) |
+| `…returned 404` or `returned 5xx after 2 tries` for the live site | [site down](#live-site-files-404) |
 
 ## Stale or drifting cache
 
@@ -48,7 +48,7 @@ gh run watch                                                           # follow 
 
 | Message | Section |
 |---------|---------|
-| `returned 404` / site file errors | [live site 404](#live-site-files-404) |
+| `returned 404`, `returned 5xx after 2 tries` / site file errors | [live site 404](#live-site-files-404) |
 | `cache says vX, GitHub says vY`, `not in cache.json at all` | [stale](#stale-or-drifting-cache) |
 | `repository not found on GitHub` | [sync](#sync-failed-or-did-not-run): the repo was renamed, made private or deleted; edit `content/products.json` |
 | `configured download_asset … matches no asset`, `cached download … differs from GitHub` | [release or download missing](#release-or-download-missing) |
@@ -173,8 +173,10 @@ Rotation and leak steps are in [LEARNING-GUIDE.md](LEARNING-GUIDE.md) ("Runbook:
 
 ## Live site files 404
 
-- **Why:** Pages build in progress or failed.
-- **Fix:** `gh run list --limit 3`, wait 1-2 minutes, hard-refresh. If the Pages build failed, read the log and revert the commit that broke it.
+- **Why (404):** Pages build in progress or failed, or the file was deleted or renamed.
+- **Fix (404):** `gh run list --limit 3`, wait 1-2 minutes, hard-refresh. If the Pages build failed, read the log and revert the commit that broke it.
+- **Why (5xx, "after 2 tries"):** GitHub's Pages servers failed twice in a row, 5 seconds apart. A single 5xx is retried automatically and only logged as a note (SPEC-TR TR-14), so reaching this line means the error persisted.
+- **Fix (5xx):** check https://www.githubstatus.com (Pages). Open the file in a browser. If it loads, run the check again: `gh workflow run health.yml`. If it keeps failing and GitHub reports no incident, check the last Pages deploy: `gh run list --workflow pages-build-deployment --limit 3`.
 
 ## Maintenance
 

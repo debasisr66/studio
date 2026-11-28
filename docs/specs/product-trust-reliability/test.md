@@ -75,6 +75,10 @@ Pure decision logic is unit-tested; the workflow behaviour is proven by a drill 
 | TC-TR-H08 | Cached repo hidden or not in registry | warning | ✅ |
 | TC-TR-H09 | Product repo returns 404 | named in output, no crash | ✅ |
 | TC-TR-H10 | Every problem line carries `Fix:` with a RUNBOOK anchor that exists | pass | ✅ |
+| TC-TR-H11 | A site file answers 503, then 200 on the retry | no problem; one note naming the file and 503 | ⬜ |
+| TC-TR-H12 | A site file answers 503 twice (or the network fails twice) | problem "returned 503 after 2 tries" with `Fix:` | ⬜ |
+| TC-TR-H13 | A site file answers 404 | problem at once, exactly one request (no retry) | ⬜ |
+| TC-TR-H14 | A JSON file answers 200 with broken JSON | problem, no retry | ⬜ |
 
 ## Documentation review (D), TR-09 to TR-11
 
@@ -118,6 +122,7 @@ All P0 rows ✅ (TR-01, 02, 05, 06, 09, 11, 13); P1 rows ✅ or deferred in writ
 | TR-11 | D05-D06 | P0 |
 | TR-12 | none (P2) | P2 |
 | TR-13 | N01-N05 | P0 |
+| TR-14 | H11-H14 | P1 |
 
 ## Status log
 
@@ -126,3 +131,4 @@ All P0 rows ✅ (TR-01, 02, 05, 06, 09, 11, 13); P1 rows ✅ or deferred in writ
 - 2026-10-21: Phase B run: S01-S05 and H01-H03, H05 unit tests pass (12 failed before the code). S06 drill on a throwaway branch with a missing repo: fetch step red, commit step still ran (stale star count 99 → 1 repaired, failed product not added), run red, summary named the repo; branch deleted. Health check ran healthy against the live Actions API.
 - 2026-10-21: Phase C run: R01-R04, X01-X02, D02, H06-H10 pass (7 failed before the code, then 142 total). Negative proofs: a wrong `download_asset` and a missing repo made the live health check red with `Fix:` pointers; removing one fixture made X01/X02 fail. D04: the runbook's dry-run and `gh workflow run sync.yml` were run exactly as written (success). Open: H04 by inspection only. N04 passed (owner published a read); N03 not repeated (page code untouched).
 - 2026-10-21: Rewritten with IDs and cases grounded in findings F1-F10; nothing executed yet.
+- 2026-11-28: H11-H14 added for TR-14 (false alarm from one transient 503).

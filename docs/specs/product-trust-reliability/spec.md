@@ -147,6 +147,13 @@ Priority: **P0** = ship with the spec; **P1** = fast follow in the same release 
 
 ### Cross-cutting
 
+**TR-14 (P1): A one-off server error does not raise a false alarm (added 2026-11-28).**
+Evidence: the scheduled health run of 2026-11-27 20:41 UTC (run 46065266458) reported `fonts/inter-latin.woff2 returned 503` and went red. The file had not changed since 2026-10-20, the last Pages deploy was 2026-11-24, the other 20 site files in the same run returned 200, GitHub published no incident, and the file returned 200 on every request on 2026-11-28. Cause: one transient 503 from GitHub's Pages edge servers, and the check made a single request per file with no retry.
+- [ ] A site file that answers 5xx or fails at the network level is tried once more after a short wait (5 s in CI). It is a problem only if the second try fails too; the problem line then says "after 2 tries".
+- [ ] A 4xx answer (for example 404) is a problem at once, with no retry: a missing file is never hidden.
+- [ ] A recovery is still visible: the run prints a note naming the file and the first status.
+- [ ] RUNBOOK: the live-site section covers 5xx as well as 404.
+
 **TR-13 (P0): Nothing else breaks.**
 - [ ] Existing 102 tests and CI pass unchanged.
 - [ ] CSP, workflow permissions (minimum, pinned) and "sync never writes to product repos" unchanged; `git diff main -- .github` shows only intended workflow edits and no new permissions.
@@ -241,3 +248,4 @@ On release, the matching `REQ-44…` rows are added to `docs/test.md`, `docs/sec
 - 2026-10-21: Spec PR #6 merged. Phase A built test-first on `spec-tr/phase-a`: TR-01 (`isPublishableUrl`, one source in `js/reads-lib.js`), TR-02 (cache envelope), TR-09 (`docs/RUNBOOK.md`), TR-11 (decision record), TR-13 checks. 116 tests pass; real content passes with no new warning.
 - 2026-10-21: Phase A merged (PR #7). Phase B built test-first on `spec-tr/phase-b`: TR-05 (`collect`, `verdict`, `summaryMarkdown`; `sync.yml` commit step now `!cancelled()`), TR-06 (`findSyncStale`, 48 h). 128 tests pass; forced-failure drill passed on a throwaway branch.
 - 2026-10-21: Phase B merged (PR #8). Phase C built test-first on `spec-tr/phase-c`: TR-03/04 (`RULES` list, 23 fixtures, `productWarnings`), TR-07 (`findAssetParity`, `findOrphans`, `findMissingRepos`), TR-08 (`withFix`), TR-10 (runbook commands executed). 142 tests pass. Release docs: `REQ-44…49` in `docs/test.md`, changelog v1.5.
+- 2026-11-28: TR-14 added after a false UNHEALTHY alarm (one transient 503 on a font file, run 46065266458). Built test-first on `fix/health-transient-503`.

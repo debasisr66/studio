@@ -77,3 +77,38 @@ test('freshness uses the newest successful run, ignoring order and failures', ()
   const mixed = [{ conclusion: 'failure', updated_at: hoursAgo(1) }, ...runs(60, 5, 90)];
   assert.deepEqual(H.findSyncStale(mixed, NOW), []);
 });
+
+// SPEC-TR TR-14: one transient 5xx or network failure on a site file is retried once; 4xx is never retried.
+const answers = list => { const calls = []; const f = async url => { calls.push(url); const a = list[calls.length - 1];
+  if (a instanceof Error) throw a; return { ok: a.status < 400, status: a.status, text: async () => a.body || '{}' }; }; f.calls = calls; return f; };
+const U = 'https://x.test/studio/fonts/inter-latin.woff2';
+
+test('TC-TR-H11 a 503 then 200 is not a problem, and the recovery is noted', async () => {
+  const f = answers([{ status: 503 }, { status: 200 }]);
+  const r = await H.checkSiteFile(f, U, { delayMs: 0 });
+  assert.equal(r.problem, null);
+  assert.match(r.note, /inter-latin\.woff2.*503/);
+  assert.equal(f.calls.length, 2);
+});
+
+test('TC-TR-H12 a 503 twice, or a network failure twice, is a problem after 2 tries, with a Fix pointer', async () => {
+  const r = await H.checkSiteFile(answers([{ status: 503 }, { status: 503 }]), U, { delayMs: 0 });
+  assert.match(r.problem, /returned 503 after 2 tries/);
+  assert.match(H.withFix(r.problem), /Fix: docs\/RUNBOOK\.md#live-site-files-404/);
+  const n = await H.checkSiteFile(answers([new Error('fetch failed'), new Error('fetch failed')]), U, { delayMs: 0 });
+  assert.match(n.problem, /fetch failed.*after 2 tries/);
+});
+
+test('TC-TR-H13 a 404 is a problem at once, with no retry', async () => {
+  const f = answers([{ status: 404 }, { status: 200 }]);
+  const r = await H.checkSiteFile(f, U, { delayMs: 0 });
+  assert.match(r.problem, /returned 404$/);
+  assert.equal(f.calls.length, 1);
+});
+
+test('TC-TR-H14 broken JSON is a problem, with no retry', async () => {
+  const f = answers([{ status: 200, body: '{bad' }, { status: 200 }]);
+  const r = await H.checkSiteFile(f, 'https://x.test/studio/content/reads.json', { json: true, delayMs: 0 });
+  assert.ok(r.problem);
+  assert.equal(f.calls.length, 1);
+});
