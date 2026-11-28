@@ -386,3 +386,13 @@ Context: Google did not list Studio. A check found nothing blocking it (200, no 
 | Not changed | `index.html`, CSP, `js/`, `css/`, `content/`, workflows, permissions, tokens | diff |
 
 Residual: the check reads the XML with regular expressions, not a parser; the file is four lines, has one author and CI runs on every change. Not gated under [REVIEW-GATE](REVIEW-GATE.md) (no token, link rendering or CSP change); the owner may still ask for a review.
+
+### 11.17 Health check retries one transient server error: author's notes (2026-11-28; not a gated phase)
+
+Context: the scheduled health run of 2026-11-27 (run 46065266458) went red on one `503` for `fonts/inter-latin.woff2`. The file was unchanged since 2026-10-20 and returned 200 before and after. [SPEC-TR TR-14](specs/product-trust-reliability/spec.md) makes the site-file check try a 5xx or network failure once more after 5 s.
+
+| Item | What changed | Evidence |
+|------|--------------|----------|
+| Retry rule | Only 5xx and network failures are retried, once; 4xx and broken JSON fail at once, so a missing or broken file is never hidden. A recovery is printed as a note | unit TC-TR-H11 … H14; a local server answering 503 once gave a note, answering 503 always gave the error with `Fix:` |
+| Cost | At most 5 s extra per failing file (21 files: worst case under 2 min, inside the 5-minute job limit) | `health.yml` `timeout-minutes: 5` |
+| Not changed | Workflows, permissions, tokens, the site, the CI-red issue logic | diff |

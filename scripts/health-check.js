@@ -128,16 +128,36 @@ async function repoExists(repo) {
   return true;
 }
 
+/* SPEC-TR TR-14: fetch one live site file. A 5xx or a network failure is tried once more after delayMs (GitHub's Pages edge
+   sometimes answers a single 503); it is a problem only if the second try fails too. A 4xx or broken JSON is a problem at once.
+   Returns { problem, note }: note records a recovery so it stays visible in the run log. */
+async function checkSiteFile(fetchFn, url, { json = false, delayMs = 5000 } = {}) {
+  let first = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    let fail;
+    try {
+      const r = await fetchFn(url, { redirect: 'follow' });
+      if (r.ok) {
+        if (json) { try { JSON.parse(await r.text()); } catch (e) { return { problem: `${url}: ${e.message}`, note: null }; } }
+        return { problem: null, note: first ? `${url} answered ${first} once, then 200 on the retry (transient; no action)` : null };
+      }
+      if (r.status < 500) return { problem: `${url} returned ${r.status}`, note: null };
+      fail = { msg: `${url} returned ${r.status}`, first: String(r.status) };
+    } catch (e) { fail = { msg: `${url}: ${e.message}`, first: e.message }; }
+    if (attempt === 2) return { problem: `${fail.msg} after 2 tries`, note: null };
+    first = fail.first;
+    if (delayMs) await new Promise(res => setTimeout(res, delayMs));
+  }
+}
+
 async function main() {
   const problems = [], notes = [];
 
   // 1. site is up and serves its key files
   for (const p of ['/', '/css/site.css', '/assets/logo.svg', '/fonts/inter-latin.woff2', '/fonts/jetbrains-mono-latin.woff2', '/js/app.js', '/js/reads-lib.js', '/js/podcast-lib.js', '/js/status-lib.js', '/js/quickadd-lib.js', '/js/safe-lib.js', '/js/token-store.js', '/js/image-lib.js', '/content/products.json', '/content/cache.json', '/content/reads.json', '/content/blog.json', '/content/podcasts.json', '/content/changelog.json', '/content/profile.json', '/content/status.json']) {
-    try {
-      const r = await fetch(SITE + p, { redirect: 'follow' });
-      if (!r.ok) problems.push(`${SITE}${p} returned ${r.status}`);
-      else if (p.endsWith('.json')) JSON.parse(await r.text());
-    } catch (e) { problems.push(`${SITE}${p}: ${e.message}`); }
+    const r = await checkSiteFile(fetch, SITE + p, { json: p.endsWith('.json') });
+    if (r.problem) problems.push(r.problem);
+    if (r.note) notes.push(r.note);
   }
 
   // 2. cache is in step with GitHub releases
@@ -201,6 +221,6 @@ async function main() {
   process.exit(problems.length ? 1 : 0);
 }
 
-module.exports = { findCiRed, findDrift, findInactiveWorkflows, findSyncStale, findAssetParity, findOrphans, findMissingRepos, withFix, SYNC_MAX_AGE_HOURS };
+module.exports = { checkSiteFile, findCiRed, findDrift, findInactiveWorkflows, findSyncStale, findAssetParity, findOrphans, findMissingRepos, withFix, SYNC_MAX_AGE_HOURS };
 
 if (require.main === module) main().catch(e => { console.error('::error::health check crashed: ' + e.message); process.exit(1); });
