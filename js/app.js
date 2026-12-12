@@ -372,7 +372,7 @@ function setTheme(t) {
 setTheme(lsGet('studio-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
 $('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 /* the one ordered list (UX-01, UX-03, UX-07): both navs are built from it, in page order; the sections in index.html follow the same order */
-const SECTIONS = [['products', 'Products', '◧'], ['updates', 'Updates', '↻'], ['reads', 'Reads', '☰'], ['podcasts', 'Podcasts', '♪']];
+const SECTIONS = [['products', 'Products', '◧'], ['updates', 'Updates', '↻'], ['reads', 'Reads', '☰'], ['podcasts', 'Podcasts', '♪'], ['fun-stuff', 'Fun Stuff', '✦']];
 $('#navlinks').innerHTML = SECTIONS.map(s => `<a href="#${s[0]}">${s[1]}</a>`).join('');
 $('#navbottom').innerHTML = SECTIONS.map(s => `<a href="#${s[0]}"><b aria-hidden="true">${s[2]}</b>${s[1]}</a>`).join('');
 const io = new IntersectionObserver(es => es.forEach(e => {

@@ -14,6 +14,7 @@ Product studio hub for [@debasisr66](https://github.com/debasisr66): one site th
 - **What's new:** the version and its release date are shown in the footer and a **What's new** button lists every release in plain language.
 - **Reads:** a curated reading list in two tabs, **Technical** and **Others** (direct links `#reads/technical` and `#reads/others`), with a LinkedIn-style "Share a read…" composer (owner only, with a Section choice), tag filters, search, and share buttons (LinkedIn, copy link, native share). Books sit in the same tabs.
 - **Podcasts:** links to shows and episodes worth a listen, each with a short take; the owner adds them with "Share a podcast…". Nothing is embedded and no third party is contacted. The old Blog became Podcasts (`#blog` links still land there).
+- **[Fun Stuff](https://debasisr66.github.io/studio/#fun-stuff):** Bolts to Bots, an illustrated career comic with a full-size view, PNG download and expandable text transcript. Real milestones, imagined dialogue, and a talking database with excellent confidence.
 - **Profile photo and logo:** the owner can upload a profile photo in the admin layer; Studio has its own abstract logo.
 - **Owner tools:** reads, books and podcasts are editable in the browser through a small admin layer (⚙) that publishes straight to this repo, and refuses to publish over content it could not load or that changed on GitHub since the page loaded.
 - **Stays current by itself:** a nightly sync, plus an instant sync when a product repo publishes a release.

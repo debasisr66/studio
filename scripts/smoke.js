@@ -283,7 +283,7 @@ const QA_MSG = 'Enter a valid web address starting with http:// or https://';
 const QA_P = '<img src=x onerror="window.__x=1"><script>window.__x=1<\/script>';
 
 /* ---------- UX Phase A helpers (SPEC-UX) ---------- */
-const UX_ORDER = 'hero,products,updates,reads,podcasts', UX_NAV = 'Products>#products|Updates>#updates|Reads>#reads|Podcasts>#podcasts';
+const UX_ORDER = 'hero,products,updates,reads,podcasts,fun-stuff', UX_NAV = 'Products>#products|Updates>#updates|Reads>#reads|Podcasts>#podcasts|Fun Stuff>#fun-stuff';
 const UX_BLOCK = `for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('blocked', 'SecurityError'); } });`;
 const uxWith = (init = '') => ({ init, fast: true });
 const uxOrder = ctx => ctx.ev("[...document.querySelectorAll('main > section')].map(s => s.classList.contains('hero') ? 'hero' : s.id).join()");
@@ -902,7 +902,7 @@ const CASES = [
   { id: 'TC-UX-S02 the order is the same with storage blocked, and with the admin token present', width: 1280, fixtures: TWO, ...uxWith(UX_BLOCK), noErrors: true, check: async ctx => { const a = await uxOrder(ctx); return a === UX_ORDER ? [] : ['order (storage blocked): ' + a]; } },
   { id: 'TC-UX-S02 unlocked: the same order, and the nav is unchanged', width: 1280, token: true, fixtures: TWO, ...uxWith(), check: async ctx => { const a = await uxOrder(ctx), n = await uxNavs(ctx); return [...(a === UX_ORDER ? [] : ['order (unlocked): ' + a]), ...(n.head === UX_NAV && n.bottom === UX_NAV ? [] : ['nav (unlocked): ' + JSON.stringify(n)])]; } },
   { id: 'TC-UX-P01 every section has a heading and a one-line description in the same pattern', width: 1280, fixtures: TWO, ...uxWith(), check: async ctx => {
-    const r = await ctx.ev(`['products','updates','reads','podcasts'].map(id => { const s = document.getElementById(id), h = s && s.querySelector('.sec-head h2'), d = s && s.querySelector('.sec-head .sec-desc'); return { id, h: h && h.textContent.trim(), d: d && d.textContent.trim().length, by: s && s.getAttribute('aria-labelledby') === (h && h.id), lines: d && Math.round(d.getBoundingClientRect().height / parseFloat(getComputedStyle(d).lineHeight)) }; })`);
+    const r = await ctx.ev(`['products','updates','reads','podcasts','fun-stuff'].map(id => { const s = document.getElementById(id), h = s && s.querySelector('.sec-head h2'), d = s && s.querySelector('.sec-head .sec-desc'); return { id, h: h && h.textContent.trim(), d: d && d.textContent.trim().length, by: s && s.getAttribute('aria-labelledby') === (h && h.id), lines: d && Math.round(d.getBoundingClientRect().height / parseFloat(getComputedStyle(d).lineHeight)) }; })`);
     const f = []; for (const x of r) { if (!x.h || !x.d || !x.by) f.push(x.id + ': ' + JSON.stringify(x)); else if (x.lines > 2) f.push(x.id + ' description is ' + x.lines + ' lines'); } return f; } },
   { id: 'TC-UX-P01 every section shows a friendly empty state, never blank', width: 1280, fixtures: ['ux-all-empty'], noErrors: true, check: async ctx => {
     const r = await ctx.ev(`({ g: document.getElementById('grid').textContent.trim(), u: document.getElementById('updatesFeed').textContent.trim(), r: document.getElementById('articlesFeed').textContent.trim(), p: document.getElementById('podcastFeed').textContent.trim() })`);
@@ -913,14 +913,14 @@ const CASES = [
     await ctx.ev("document.body.classList.add('admin')"); const open = await ctx.ev(vis);
     if (open.includes('products') || open.includes('updates')) f.push('add action in Products or Updates: ' + open); if (open.filter(x => x === 'podcasts').length !== 1) f.push('Podcasts add actions: ' + open.filter(x => x === 'podcasts').length); if (!open.includes('reads')) f.push('Reads has no add action');
     return f; } },
-  { id: 'TC-UX-N01 at 375 px the four bottom-nav items fit, with labels, at least 44 px high; no overflow (TC-UX-P03, A05)', width: 375, fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => {
+  { id: 'TC-UX-N01 at 375 px the five bottom-nav items fit, with labels, at least 44 px high; no overflow (TC-UX-P03, A05)', width: 375, fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => {
     const r = await ctx.ev(`(() => { const nav = document.getElementById('navbottom'), as = [...nav.querySelectorAll('a')].map(a => { const b = a.getBoundingClientRect(); return { t: a.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height), l: Math.round(b.left), r: Math.round(b.right) }; }); return { shown: getComputedStyle(nav).display, as, over: document.documentElement.scrollWidth - innerWidth, text: [...nav.querySelectorAll('a')].map(a => [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()).join('|') }; })()`);
-    const f = []; if (r.shown === 'none') f.push('bottom nav hidden'); if (r.as.length !== 4) f.push(r.as.length + ' items');
+    const f = []; if (r.shown === 'none') f.push('bottom nav hidden'); if (r.as.length !== 5) f.push(r.as.length + ' items');
     for (const a of r.as) { if (a.h < 44) f.push(a.t + ' is ' + a.h + ' px high'); if (a.w < 44 || a.l < 0 || a.r > 375) f.push(a.t + ' does not fit: ' + JSON.stringify(a)); }
-    if (r.over > 1) f.push('horizontal overflow ' + r.over + ' px'); if (r.text !== 'Products|Updates|Reads|Podcasts') f.push('labels: ' + r.text); return f; } },
+    if (r.over > 1) f.push('horizontal overflow ' + r.over + ' px'); if (r.text !== 'Products|Updates|Reads|Podcasts|Fun Stuff') f.push('labels: ' + r.text); return f; } },
   { id: 'TC-UX-N03 aria-current follows the section in view, in both navs', width: 1280, fixtures: TWO, ...uxWith(), check: async ctx => {
     const f = [];
-    for (const id of ['updates', 'podcasts', 'products', 'reads']) {
+    for (const id of ['updates', 'podcasts', 'products', 'reads', 'fun-stuff']) {
       await ctx.ev(`document.getElementById(${JSON.stringify(id)}).scrollIntoView({ behavior: 'instant', block: 'start' })`); await sleep(250);
       const cur = await ctx.ev(`['navlinks', 'navbottom'].map(n => [...document.querySelectorAll('#' + n + ' a[aria-current]')].map(a => a.getAttribute('href')).join())`);
       if (cur[0] !== '#' + id || cur[1] !== '#' + id) f.push(id + ': aria-current is ' + JSON.stringify(cur));
@@ -935,8 +935,8 @@ const CASES = [
   { id: 'TC-UX-L01 #products, #updates, #reads and #podcasts each reach their section (and the section is the one in the nav)', width: 1280, hash: '#updates', fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => uxLands(ctx, 'updates') },
   { id: 'TC-UX-L01 #podcasts on a cold load', width: 1280, hash: '#podcasts', fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => uxLands(ctx, 'podcasts') },
   { id: 'TC-UX-L01 #reads on a cold load', width: 1280, hash: '#reads', fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => uxLands(ctx, 'reads') },
-  { id: 'TC-UX-L01 the same four links followed while the page is open, and on a phone', width: 375, fixtures: TWO, ...uxWith(), check: async ctx => {
-    const f = []; for (const id of ['podcasts', 'reads']) { f.push(...await uxFollow(ctx, id)); } return f; } },
+  { id: 'TC-UX-L01 section links followed while the page is open, and on a phone', width: 375, fixtures: TWO, ...uxWith(), check: async ctx => {
+    const f = []; for (const id of ['podcasts', 'reads', 'fun-stuff']) { f.push(...await uxFollow(ctx, id)); } return f; } },
   { id: 'TC-UX-L02 #reads/technical and #reads/others open that sub-item and show Reads', width: 1280, hash: '#reads/others', fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => {
     const f = [...await uxLands(ctx, 'reads'), ...await expectSection(ctx, 'Others')]; await ctx.ev("location.hash = '#reads/technical'"); await sleep(300); f.push(...await expectSection(ctx, 'Technical')); return f; } },
   { id: 'TC-UX-L04 an unknown or hostile fragment does nothing harmful: no error, nothing inserted, nothing runs, the default Reads section', width: 1280, hash: '#reads/%3Cscript%3Ewindow.__x=1%3C/script%3E', fixtures: TWO, ...uxWith(), noErrors: true, check: async ctx => {
@@ -975,9 +975,9 @@ const CASES = [
   { id: 'TC-UX-P03 phone with a touch screen (pointer: coarse, as on an iPhone): every control outside running text is at least 44 px high at 375 px', width: 375, touch: true, fixtures: TWO, ...uxWith(), check: async ctx => {
     const r = await ctx.ev(`[...document.querySelectorAll('a[href], button, summary, input:not([type=hidden]), select, textarea')].filter(e => e.offsetParent !== null && !e.closest('.body, .read-comment, #addBg, #tokBg, .modal-bg, [hidden], .tools') && getComputedStyle(e).position !== 'fixed').map(e => ({ n: (e.id || (e.className && e.className.baseVal === undefined ? e.className : '') || e.tagName).toString().slice(0, 24), h: Math.round(e.getBoundingClientRect().height) })).filter(x => x.h < 44 && x.h > 0)`);
     const names = [...new Set(r.map(x => x.n + ':' + x.h))]; return names.length ? ['under 44 px: ' + names.slice(0, 12).join(', ') + (names.length > 12 ? ' (+' + (names.length - 12) + ')' : '')] : []; } },
-  { id: 'TC-UX-A03 reflow at 320 px (a 1280 px page at 400% zoom) and 640 px (200% zoom): no horizontal scroll, nothing cut off, four nav items', width: 320, fixtures: ['status-long', ...TWO], ...uxWith(), check: async ctx => {
+  { id: 'TC-UX-A03 reflow at 320 px (a 1280 px page at 400% zoom) and 640 px (200% zoom): no horizontal scroll, nothing cut off, five nav items', width: 320, fixtures: ['status-long', ...TWO], ...uxWith(), check: async ctx => {
     const r = await ctx.ev(`({ over: document.documentElement.scrollWidth - innerWidth, nav: [...document.querySelectorAll('#navbottom a')].map(a => { const b = a.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.height >= 44; }), cut: [...document.querySelectorAll('main *')].filter(e => e.offsetParent !== null && e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.tabs, pre, .chips')).slice(0, 4).map(e => e.className || e.tagName) })`);
-    const f = []; if (r.over > 1) f.push('overflow ' + r.over + ' px at 320'); if (r.nav.length !== 4 || r.nav.includes(false)) f.push('bottom nav does not fit at 320: ' + r.nav); if (r.cut.length) f.push('cut off: ' + r.cut.join(', ')); return f; } },
+    const f = []; if (r.over > 1) f.push('overflow ' + r.over + ' px at 320'); if (r.nav.length !== 5 || r.nav.includes(false)) f.push('bottom nav does not fit at 320: ' + r.nav); if (r.cut.length) f.push('cut off: ' + r.cut.join(', ')); return f; } },
   { id: 'TC-UX-P03 phone: at the end of the page the footer text is clear of the gear and the bottom nav', width: 375, touch: true, fixtures: TWO, ...uxWith(), check: async ctx => {
     await ctx.ev("document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.documentElement.scrollHeight)"); await sleep(60);
     const r = await ctx.ev(`(() => { let box = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }, g = box(document.getElementById('gear')), n = box(document.getElementById('navbottom')), hit = [], low = 0; for (const e of document.querySelectorAll('footer span, footer button')) { const b = box(e); if (b.r > g.l && b.l < g.r && b.b > g.t && b.t < g.b) hit.push('gear over ' + (e.id || e.className || e.tagName)); if (b.b > n.t) hit.push('nav over ' + (e.id || e.className || e.tagName)); low = Math.max(low, b.b); } if (n.t - low > 28) hit.push('blank space of ' + Math.round(n.t - low) + ' px between the last footer text and the bottom nav at the end of the page'); return hit; })()`);
@@ -1053,6 +1053,31 @@ const CASES = [
   { id: 'TC-UX-F01 first screen of a phone held sideways, 812 x 375: the Products heading and the top of the first product show without scrolling (the lead paragraph may give way)', width: 812, height: 375, touch: true, fixtures: TWO, ...uxWith(), check: async ctx => {
     const r = await ctx.ev(`(() => { const b = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); }, nav = getComputedStyle(document.getElementById('navbottom')).display; return { vh: innerHeight, h: b('#products h2').bottom, card: b('#grid .card').top, navTop: nav === 'none' ? innerHeight : b('#navbottom').top }; })()`);
     const f = []; if (r.h > r.navTop - 8) f.push('Products heading ends at ' + Math.round(r.h) + ' px of ' + r.vh + ' (bottom nav at ' + Math.round(r.navTop) + ')'); if (r.card > r.navTop - 24) f.push('the first product starts at ' + Math.round(r.card) + ' px; less than 24 px of it shows'); return f; } },
+  /* ---------- SPEC-FS: the static career comic ---------- */
+  ...[256, 375, 768, 1280].map(width => ({ id: `TC-FS-R01 comic, transcript and section link work at ${width} px`, width, hash: '#fun-stuff', fixtures: ['healthy'], ...uxWith(), noErrors: true, check: async ctx => {
+    const f = [...await uxLands(ctx, 'fun-stuff')];
+    const r = await ctx.ev(`(async () => {
+      const section = document.getElementById('fun-stuff'), image = section.querySelector('img');
+      await image.decode();
+      const details = section.querySelector('details'), summary = details.querySelector('summary');
+      const closed = !details.open; summary.click();
+      const opened = details.open && details.querySelectorAll('h4').length === 8;
+      const overflow = [];
+      for (const theme of ['light', 'dark']) {
+        document.documentElement.dataset.theme = theme;
+        overflow.push(document.documentElement.scrollWidth - innerWidth);
+      }
+      summary.click();
+      return { width: image.naturalWidth, height: image.naturalHeight, closed, opened, overflow,
+        nav: [...document.querySelectorAll('nav a[href="#fun-stuff"]')].length,
+        source: image.currentSrc.startsWith(location.origin + '/') };
+    })()`);
+    if (r.width !== 1024 || r.height !== 1536 || !r.source) f.push('comic did not decode as a same-origin image');
+    if (!r.closed || !r.opened) f.push('native transcript disclosure failed');
+    if (r.overflow.some(n => n > 1)) f.push('comic or transcript overflows: ' + r.overflow);
+    if (r.nav !== 2) f.push('Fun Stuff missing from a navigation bar');
+    return f;
+  } })),
   /* ---------- SPEC-ST: the owner status line ---------- */
   { id: 'TC-ST-R01 a valid status file shows one line under the hero: bold labels, values, and the date', width: 1280, fixtures: ['healthy'], ...uxWith(), noErrors: true, check: async ctx => {
     const r = await ctx.ev(`(() => { const e = document.getElementById('ownerStatus'); if (!e) return null; const b = e.getBoundingClientRect(), h = document.querySelector('.hero').getBoundingClientRect(); return { hidden: e.hidden, shown: b.height > 0, text: e.innerText.replace(/\\s+/g, ' ').trim(), labels: [...e.querySelectorAll('b')].map(x => x.textContent), inHero: b.top >= h.top && b.bottom <= h.bottom + 1, lines: Math.round(b.height / parseFloat(getComputedStyle(e).lineHeight)) }; })()`);

@@ -15,6 +15,7 @@ Spec-based work for Studio. A spec is written **before** any change that affects
 | Simpler layout (`SPEC-UX`) | Shipped in v2.0 (2026-10-26) | UX-01 … UX-07 | Phase 2.5, step 4 | [simple-layout/](simple-layout/spec.md) |
 | PR and CI enforced on `main` (`SPEC-MP`) | Closed 2026-11-18, not implemented: owner kept history protection only (§0) | §5 D1–D6, §9 T1–T9 | Operations | [main-pr-ci/](main-pr-ci/spec.md) |
 | Search visibility: sitemap (`SPEC-SE`) | Shipped 2026-11-20 (PR #58) | SE-01 … SE-03 | Operations | [search-visibility/](search-visibility/spec.md) |
+| Fun Stuff: Bolts to Bots (`SPEC-FS`) | Implemented for owner review, 2026-12-12 | FS-01 … FS-04 | Portfolio content | [fun-stuff/](fun-stuff/spec.md) |
 
 ## Traceability convention
 

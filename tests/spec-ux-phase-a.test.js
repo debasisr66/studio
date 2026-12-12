@@ -9,20 +9,20 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const html = read('index.html'), app = read('js/app.js'), css = read('css/site.css');
-const ORDER = ['products', 'updates', 'reads', 'podcasts'];
+const ORDER = ['products', 'updates', 'reads', 'podcasts', 'fun-stuff'];
 const navOf = id => { const m = html.match(new RegExp('<nav[^>]*id="' + id + '"[\\s\\S]*?</nav>')); assert.ok(m, id + ' exists'); return m[0]; };
-const linksOf = nav => [...nav.matchAll(/<a href="(#[a-z]+)">([\s\S]*?)<\/a>/g)].map(m => [m[1], m[2].replace(/<b[^>]*>.*?<\/b>/, '').trim()]);
+const linksOf = nav => [...nav.matchAll(/<a href="(#[a-z-]+)">([\s\S]*?)<\/a>/g)].map(m => [m[1], m[2].replace(/<b[^>]*>.*?<\/b>/, '').trim()]);
 const sectionHtml = id => { const m = html.match(new RegExp('<section class="block" id="' + id + '"[\\s\\S]*?</section>')); assert.ok(m, id + ' section'); return m[0]; };
 
-test('TC-UX-S01 the page order is hero, Products, Updates, Reads, Podcasts', () => {
+test('TC-UX-S01 the page order is hero, Products, Updates, Reads, Podcasts, Fun Stuff', () => {
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-  const found = [...main.matchAll(/<section class="(hero|block)"(?: id="([a-z]+)")?/g)].map(m => m[1] === 'hero' ? 'hero' : m[2]);
+  const found = [...main.matchAll(/<section class="(hero|block)"(?: id="([a-z-]+)")?/g)].map(m => m[1] === 'hero' ? 'hero' : m[2]);
   assert.deepEqual(found, ['hero', ...ORDER]);
 });
 
-test('TC-UX-N01 the header and the bottom nav list the same four links with the same labels', () => {
+test('TC-UX-N01 the header and the bottom nav list the same five links with the same labels', () => {
   const head = linksOf(navOf('navlinks')), bottom = linksOf(navOf('navbottom'));
-  assert.deepEqual(head, [['#products', 'Products'], ['#updates', 'Updates'], ['#reads', 'Reads'], ['#podcasts', 'Podcasts']]);
+  assert.deepEqual(head, [['#products', 'Products'], ['#updates', 'Updates'], ['#reads', 'Reads'], ['#podcasts', 'Podcasts'], ['#fun-stuff', 'Fun Stuff']]);
   assert.deepEqual(bottom, head);
 });
 
@@ -31,7 +31,7 @@ test('TC-UX-N02 both navs are built from one ordered list in app.js, which match
   assert.ok(m, 'app.js has one SECTIONS list');
   const list = (0, eval)('(' + m[1] + ')');
   assert.deepEqual(list.map(s => s[0]), ORDER);
-  assert.deepEqual(list.map(s => s[1]), ['Products', 'Updates', 'Reads', 'Podcasts']);
+  assert.deepEqual(list.map(s => s[1]), ['Products', 'Updates', 'Reads', 'Podcasts', 'Fun Stuff']);
   assert.ok(/#navlinks/.test(app) && /#navbottom/.test(app), 'both navs are filled from it');
   assert.equal((app.match(/const SECTIONS\b/g) || []).length, 1);
 });
@@ -39,7 +39,7 @@ test('TC-UX-N02 both navs are built from one ordered list in app.js, which match
 test('TC-UX-P01 every section has the same head: a heading and one description line', () => {
   for (const id of ORDER) {
     const s = sectionHtml(id);
-    assert.ok(new RegExp('<div class="sec-head"><h2 id="h-' + id + '">[A-Z][a-z]+</h2><p class="sec-desc">[^<]{8,}').test(s), id + ' head');
+    assert.ok(new RegExp('<div class="sec-head"><h2 id="h-' + id + '">[A-Z][A-Za-z ]+</h2><p class="sec-desc">[^<]{8,}').test(s), id + ' head');
     assert.ok(/aria-labelledby="h-/.test(s), id + ' is labelled by its heading');
     assert.ok(!/class="sub"/.test(s), id + ' has no second, differently styled sub-line');
   }
