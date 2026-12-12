@@ -57,6 +57,22 @@ section.block{padding:40px 0}
 .sec-head h2{font-size:22px;letter-spacing:-.02em;margin:0}
 .sec-desc{margin:4px 0 0;color:var(--muted);font-size:14px}
 
+/* Fun Stuff: original artwork and a native, no-script transcript */
+.comic-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start}
+.comic-article .comic-intro h3{font-size:28px;margin:8px 0 16px}
+.comic-intro p{color:var(--muted);font-size:15px;margin:0 0 16px}
+.comic-intro .comic-tagline{color:var(--text);font-weight:600}
+.comic-art{margin:0;min-width:0}
+.comic-art img{display:block;width:100%;height:auto;border-radius:8px}
+.comic-art figcaption{color:var(--muted);font-size:12px;margin-top:10px}
+.comic-transcript{margin-top:24px;border-top:1px solid var(--border);padding-top:12px}
+.comic-transcript summary{cursor:pointer;min-height:44px;align-content:center;font-weight:500;color:var(--accent-hover)}
+.comic-transcript p{font-size:14px;margin:8px 0 12px}
+.comic-transcript ol{padding-left:24px}
+.comic-transcript li{padding-left:4px;margin:20px 0}
+.comic-transcript h4{font-size:16px;margin:0}
+@media (max-width:760px){.comic-layout{grid-template-columns:minmax(0,1fr);gap:20px}}
+
 /* product grid */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,transform .15s}
@@ -271,14 +287,23 @@ body.admin .read-head{padding-right:112px}
 .photo-preview{display:block;width:160px;height:160px;border-radius:50%;object-fit:cover;margin:6px auto 12px;border:2px solid var(--border)}
 @media (max-width:620px){.photo,.photo-img,.photo-mono{width:56px;height:56px}.photo-mono{font-size:24px}}
 
-/* header fit between the phone and desktop layouts (v1.4): the tagline beside the brand is dropped (the hero says it) and the links are slightly tighter */
-@media (max-width:860px){
+/* Keep five section links clear of the brand and header actions on tablets. */
+@media (max-width:1040px){
   .brand small{display:none}
   header.top .wrap{gap:16px}
   nav.links a{padding:8px 10px}
 }
 .brand{white-space:nowrap}
 .hdr-actions{flex:none}
+@media (min-width:621px) and (max-width:760px){
+  header.top .wrap{gap:8px}
+  nav.links{gap:0}
+  nav.links a{padding:8px 6px;font-size:13px;white-space:nowrap}
+  .hdr-actions{gap:4px}
+  .wn-text{display:none}
+  .wn-icon{display:inline;font-size:16px}
+  .whatsnew{width:44px;height:44px;padding:0;justify-content:center}
+}
 
 /* Quick add (SPEC-QA): the Add to Studio sheet and the token prompt over it */
 #tokBg{z-index:45}
